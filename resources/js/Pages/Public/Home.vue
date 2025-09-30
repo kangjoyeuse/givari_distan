@@ -76,7 +76,7 @@ const recentEvents = computed(() => (props.events || []).slice(0, 3))
     </section>
 
     <!-- Main Content Grid -->
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-16">
+    <div class="pb-16">
       <div class="grid lg:grid-cols-3 gap-12">
         
         <!-- Left Column: Featured & News -->
@@ -217,7 +217,7 @@ const recentEvents = computed(() => (props.events || []).slice(0, 3))
                 </svg>
               </Link>
               
-              <a href="/pengaduan" 
+              <a href="#" 
                  class="flex items-center p-4 bg-white/15 hover:bg-white/25 rounded-xl transition-all duration-200 group">
                 <span class="text-2xl mr-3">📝</span>
                 <div>
@@ -229,7 +229,7 @@ const recentEvents = computed(() => (props.events || []).slice(0, 3))
                 </svg>
               </a>
               
-              <a href="/kontak" 
+              <a href="#" 
                  class="flex items-center p-4 bg-white/15 hover:bg-white/25 rounded-xl transition-all duration-200 group">
                 <span class="text-2xl mr-3">📞</span>
                 <div>
@@ -246,9 +246,9 @@ const recentEvents = computed(() => (props.events || []).slice(0, 3))
           <!-- Quick Search -->
           <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
             <h3 class="text-lg font-bold text-gray-900 mb-4">🔍 Pencarian Cepat</h3>
-            <form action="/search" method="GET" class="space-y-3">
+            <form action="/berita-artikel" method="GET" class="space-y-3">
               <input type="text" 
-                     name="q" 
+                     name="search" 
                      placeholder="Cari berita, kegiatan, program..." 
                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
               <button type="submit" 
@@ -264,6 +264,14 @@ const recentEvents = computed(() => (props.events || []).slice(0, 3))
 </template>
 
 <style scoped>
+.line-clamp-2 {
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .line-clamp-3 {
   display: -webkit-box;
   line-clamp: 3;
@@ -271,7 +279,4 @@ const recentEvents = computed(() => (props.events || []).slice(0, 3))
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-</style>
-
-<style scoped>
 </style>
