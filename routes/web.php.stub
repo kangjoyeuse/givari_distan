@@ -1,0 +1,28 @@
+<?php // Copy to cms/routes/web.php and adjust namespaces if needed.
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PublicSite\HomeController;
+use App\Http\Controllers\PublicSite\PostController as PublicPostController;
+use App\Http\Controllers\PublicSite\EventController as PublicEventController;
+use App\Http\Controllers\PublicSite\ProgramController as PublicProgramController;
+use App\Http\Controllers\PublicSite\PageController as PublicPageController;
+use App\Http\Controllers\PublicSite\MediaController as PublicMediaController;
+use App\Http\Controllers\PublicSite\DocumentController as PublicDocumentController;
+use App\Http\Controllers\PublicSite\ContactController;
+use App\Http\Controllers\PublicSite\ComplaintController as PublicComplaintController;
+use App\Http\Controllers\PublicSite\SearchController;
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/berita', [PublicPostController::class, 'newsIndex'])->name('news.index');
+Route::get('/berita/{slug}', [PublicPostController::class, 'show'])->name('news.show');
+Route::get('/artikel', [PublicPostController::class, 'articleIndex'])->name('articles.index');
+Route::get('/kegiatan', [PublicEventController::class, 'index'])->name('events.index');
+Route::get('/kegiatan/{slug}', [PublicEventController::class, 'show'])->name('events.show');
+Route::get('/program', [PublicProgramController::class, 'index'])->name('programs.index');
+Route::get('/program/{slug}', [PublicProgramController::class, 'show'])->name('programs.show');
+Route::get('/halaman/{slug}', [PublicPageController::class, 'show'])->name('pages.show');
+Route::get('/galeri', [PublicMediaController::class, 'index'])->name('media.index');
+Route::get('/dokumen', [PublicDocumentController::class, 'index'])->name('documents.index');
+Route::get('/kontak', [ContactController::class, 'index'])->name('contact.index');
+Route::post('/pengaduan', [PublicComplaintController::class, 'store'])->name('complaints.store');
+Route::get('/search', [SearchController::class, 'index'])->name('search.index');

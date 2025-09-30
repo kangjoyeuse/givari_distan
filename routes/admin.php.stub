@@ -1,0 +1,33 @@
+<?php // Copy to cms/routes/admin.php and adjust namespaces if needed.
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\EventController;
+use App\Http\Controllers\Admin\ProgramController;
+use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\DocumentController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\ComplaintController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\SettingController;
+
+Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('posts', PostController::class);
+    Route::resource('pages', PageController::class);
+    Route::resource('events', EventController::class);
+    Route::resource('programs', ProgramController::class);
+    Route::resource('media', MediaController::class);
+    Route::resource('documents', DocumentController::class);
+    Route::resource('categories', CategoryController::class);
+    Route::resource('menus', MenuController::class);
+    Route::resource('banners', BannerController::class);
+    Route::resource('complaints', ComplaintController::class)->only(['index','show','update','destroy']);
+    Route::resource('users', UserController::class);
+    Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+    Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
+});

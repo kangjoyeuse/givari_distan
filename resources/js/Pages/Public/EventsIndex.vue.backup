@@ -1,0 +1,349 @@
+<template>
+  <GuestLayout>
+    <Head title="Kegiatan Dinas" />
+    
+    <div class="bg-white">
+      <!-- Header Section -->
+      <div class="bg-gradient-to-r from-green-600 to-green-700 text-white py-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center">
+            <h1 class="text-3xl font-bold mb-3">Kegiatan Dinas</h1>
+            <p class="text-lg text-green-100">Agenda dan kegiatan yang diselenggarakan oleh dinas</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Section -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Filter Section -->
+        <div class="bg-gray-50 rounded-lg p-4 mb-8">
+          <div class="flex flex-wrap gap-4 items-center justify-between">
+            <!-- Search -->
+            <div class="flex-1 min-w-64">
+              <div class="relative">
+                <input
+                  v-model="searchQuery"
+                  @input="handleSearch"
+                  type="text"
+                  placeholder="Cari kegiatan atau lokasi..."
+                  class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
+                <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+              </div>
+            </div>
+            
+            <!-- Period Filter -->
+            <div class="min-w-48">
+              <select
+                v-model="selectedPeriod"
+                @change="handleFilter"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              >
+                <option v-for="(label, value) in periods" :key="value" :value="value">
+                  {{ label }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Clear Filters -->
+            <button
+              v-if="hasActiveFilters"
+              @click="clearFilters"
+              class="px-4 py-2 text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-50 transition duration-150"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Results Info -->
+        <div class="mb-6">
+          <p class="text-gray-600 text-sm">
+            Menampilkan {{ events.data.length }} dari {{ events.total }} 
+            kegiatan {{ periods[selectedPeriod].toLowerCase() }}
+            <span v-if="searchQuery" class="font-medium">untuk "{{ searchQuery }}"</span>
+          </p>
+        </div>
+
+        <!-- Events Grid -->
+        <div v-if="events.data.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+          <article
+            v-for="event in events.data"
+            :key="event.id"
+            class="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-lg hover:border-green-200 transition-all duration-300"
+          >
+            <!-- Image/Date Placeholder -->
+            <div class="aspect-video bg-gradient-to-br from-green-100 to-green-200 flex flex-col items-center justify-center text-green-700">
+              <div class="text-2xl font-bold">{{ formatDayMonth(event.start_date) }}</div>
+              <div class="text-sm">{{ formatYear(event.start_date) }}</div>
+            </div>
+            
+            <div class="p-5">
+              <!-- Status Badge -->
+              <div class="mb-3">
+                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-md text-xs font-medium">
+                  {{ getEventStatus(event.start_date, event.end_date) }}
+                </span>
+              </div>
+
+              <!-- Title -->
+              <h3 class="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
+                <Link
+                  :href="route('public.events.show', event.slug)"
+                  class="hover:text-green-600 transition duration-150"
+                >
+                  {{ event.title }}
+                </Link>
+              </h3>
+
+              <!-- Description -->
+              <p class="text-gray-600 text-sm mb-4 line-clamp-3">
+                {{ event.description || 'Tidak ada deskripsi tersedia.' }}
+              </p>
+
+              <!-- Event Info -->
+              <div class="space-y-1 mb-4 text-xs text-gray-500">
+                <div v-if="event.location" class="flex items-center">
+                  <svg class="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                  <span class="truncate">{{ event.location }}</span>
+                </div>
+                
+                <div class="flex items-center">
+                  <svg class="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                  <span>{{ formatDateRange(event.start_date, event.end_date) }}</span>
+                </div>
+              </div>
+
+              <!-- Read More -->
+              <div class="flex justify-end">
+                <Link
+                  :href="route('public.events.show', event.slug)"
+                  class="text-green-600 hover:text-green-700 font-medium text-xs"
+                >
+                  Detail →
+                </Link>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Empty State -->
+        <div v-else class="text-center py-12">
+          <div class="text-gray-400 text-5xl mb-4">📅</div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Tidak ada kegiatan ditemukan</h3>
+          <p class="text-gray-600 mb-4">
+            <span v-if="searchQuery">Coba ubah kata kunci pencarian Anda.</span>
+            <span v-else>Belum ada kegiatan untuk periode {{ periods[selectedPeriod].toLowerCase() }}.</span>
+          </p>
+          <button
+            v-if="hasActiveFilters"
+            @click="clearFilters"
+            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-150"
+          >
+            Reset Filter
+          </button>
+        </div>
+
+        <!-- Pagination -->
+        <div v-if="events.data.length > 0 && events.last_page > 1" class="flex justify-center">
+          <nav class="flex items-center space-x-1">
+            <Link
+              v-if="events.prev_page_url"
+              :href="events.prev_page_url"
+              class="px-3 py-2 text-sm text-gray-600 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-50 transition duration-150"
+            >
+              ‹ Prev
+            </Link>
+            
+            <template v-for="page in getPageNumbers()" :key="page">
+              <Link
+                v-if="page !== '...'"
+                :href="getPageUrl(page)"
+                :class="[
+                  'px-3 py-2 text-sm border-t border-b transition duration-150',
+                  page === events.current_page
+                    ? 'bg-green-600 text-white border-green-600'
+                    : 'text-gray-600 bg-white border-gray-300 hover:bg-gray-50'
+                ]"
+              >
+                {{ page }}
+              </Link>
+              <span v-else class="px-3 py-2 text-sm text-gray-400 bg-white border-t border-b border-gray-300">
+                ...
+              </span>
+            </template>
+            
+            <Link
+              v-if="events.next_page_url"
+              :href="events.next_page_url"
+              class="px-3 py-2 text-sm text-gray-600 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-50 transition duration-150"
+            >
+              Next ›
+            </Link>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </GuestLayout>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { Head, Link, router } from '@inertiajs/vue3'
+import GuestLayout from '@/Layouts/GuestLayout.vue'
+
+const props = defineProps({
+  events: Object,
+  filters: Object,
+  periods: Object,
+})
+
+const searchQuery = ref(props.filters.search || '')
+const selectedPeriod = ref(props.filters.period || 'upcoming')
+
+const hasActiveFilters = computed(() => {
+  return searchQuery.value || selectedPeriod.value !== 'upcoming'
+})
+
+const handleSearch = () => {
+  router.get(route('public.events.index'), {
+    search: searchQuery.value,
+    period: selectedPeriod.value,
+  }, {
+    preserveState: true,
+    replace: true,
+  })
+}
+
+const handleFilter = () => {
+  router.get(route('public.events.index'), {
+    search: searchQuery.value,
+    period: selectedPeriod.value,
+  }, {
+    preserveState: true,
+    replace: true,
+  })
+}
+
+const clearFilters = () => {
+  searchQuery.value = ''
+  selectedPeriod.value = 'upcoming'
+  router.get(route('public.events.index'))
+}
+
+const getEventStatus = (startDate, endDate) => {
+  if (!startDate) return 'TBD'
+  
+  const start = new Date(startDate)
+  const end = endDate ? new Date(endDate) : start
+  const today = new Date()
+  
+  if (end < today) {
+    return 'Selesai'
+  } else if (start <= today && today <= end) {
+    return 'Berlangsung'
+  } else {
+    const diffTime = start - today
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+    
+    if (diffDays === 0) return 'Hari ini'
+    if (diffDays === 1) return 'Besok'
+    if (diffDays <= 7) return `${diffDays} hari lagi`
+    return 'Mendatang'
+  }
+}
+
+const formatDayMonth = (dateString) => {
+  if (!dateString) return ''
+  return new Date(dateString).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })
+}
+
+const formatYear = (dateString) => {
+  if (!dateString) return ''
+  return new Date(dateString).getFullYear()
+}
+
+const formatDateRange = (startDate, endDate) => {
+  if (!startDate) return ''
+  
+  const start = new Date(startDate)
+  const startFormatted = start.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  })
+  
+  if (!endDate || startDate === endDate) {
+    return startFormatted
+  }
+  
+  const end = new Date(endDate)
+  const endFormatted = end.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  })
+  
+  return `${startFormatted} - ${endFormatted}`
+}
+
+const getPageNumbers = () => {
+  const current = props.events.current_page
+  const last = props.events.last_page
+  const delta = 2
+  const range = []
+  const rangeWithDots = []
+
+  for (let i = Math.max(2, current - delta); i <= Math.min(last - 1, current + delta); i++) {
+    range.push(i)
+  }
+
+  if (current - delta > 2) {
+    rangeWithDots.push(1, '...')
+  } else {
+    rangeWithDots.push(1)
+  }
+
+  rangeWithDots.push(...range)
+
+  if (current + delta < last - 1) {
+    rangeWithDots.push('...', last)
+  } else if (last > 1) {
+    rangeWithDots.push(last)
+  }
+
+  return rangeWithDots
+}
+
+const getPageUrl = (page) => {
+  const url = new URL(window.location.href)
+  url.searchParams.set('page', page)
+  return url.pathname + url.search
+}
+</script>
+
+<style scoped>
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+</style>
