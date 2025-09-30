@@ -24,6 +24,12 @@ class PublicEventController extends Controller
         } elseif ($period === 'this_month') {
             $query->whereMonth('start_date', now()->month)
                   ->whereYear('start_date', now()->year);
+        } elseif ($period === 'ongoing') {
+            $query->where('start_date', '<=', now())
+                  ->where(function($q) {
+                      $q->where('end_date', '>=', now())
+                        ->orWhereNull('end_date');
+                  });
         }
 
         // Search functionality
@@ -43,7 +49,10 @@ class PublicEventController extends Controller
             $query->orderBy('start_date', 'asc');
         }
 
-        $events = $query->paginate(12)->withQueryString();
+        $events = $query->paginate(20)->withQueryString();
+
+        // Calculate statistics
+        $stats = $this->getEventStatistics();
 
         return Inertia::render('Public/EventsIndex', [
             'events' => $events,
@@ -52,10 +61,13 @@ class PublicEventController extends Controller
                 'period' => $period,
             ],
             'periods' => [
-                'upcoming' => 'Kegiatan Mendatang',
+                'upcoming' => 'Mendatang',
+                'ongoing' => 'Berlangsung',
                 'this_month' => 'Bulan Ini',
-                'past' => 'Kegiatan Sebelumnya'
-            ]
+                'past' => 'Selesai',
+                'all' => 'Semua'
+            ],
+            'stats' => $stats
         ]);
     }
 
@@ -77,5 +89,31 @@ class PublicEventController extends Controller
             'event' => $event,
             'relatedEvents' => $relatedEvents,
         ]);
+    }
+
+    private function getEventStatistics()
+    {
+        $now = now();
+        
+        return [
+            'total' => Event::where('status', 'published')->count(),
+            'upcoming' => Event::where('status', 'published')
+                ->where('start_date', '>=', $now)
+                ->count(),
+            'thisMonth' => Event::where('status', 'published')
+                ->whereMonth('start_date', $now->month)
+                ->whereYear('start_date', $now->year)
+                ->count(),
+            'past' => Event::where('status', 'published')
+                ->where('end_date', '<', $now)
+                ->count(),
+            'ongoing' => Event::where('status', 'published')
+                ->where('start_date', '<=', $now)
+                ->where(function($query) use ($now) {
+                    $query->where('end_date', '>=', $now)
+                          ->orWhereNull('end_date');
+                })
+                ->count(),
+        ];
     }
 }
