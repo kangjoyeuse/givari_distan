@@ -32,13 +32,15 @@ const nav = [
       { label: 'Pengaduan', route: 'admin.complaints.index', icon: 'megaphone' },
     ],
   },
-  // Settings will be added in later session
-  // {
-  //   title: 'Sistem',
-  //   items: [
-  //     { label: 'Pengaturan', route: 'admin.settings.index', icon: 'cog' },
-  //   ],
-  // },
+  {
+    title: 'Sistem',
+    items: [
+      { label: 'Banner Slider', route: 'admin.banners.index', icon: 'photo' },
+      { label: 'Menu Builder', route: 'admin.menus.index', icon: 'document-text' },
+      { label: 'Manajemen User', route: 'admin.users.index', icon: 'users' },
+      { label: 'Pengaturan', route: 'admin.settings.index', icon: 'cog' },
+    ],
+  },
 ]
 
 // Heroicons mapping
@@ -50,6 +52,7 @@ const iconMap = {
   'hand-raised': 'M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z',
   'megaphone': 'M7 4V2a1 1 0 011-1h1a1 1 0 011 1v2h3a1 1 0 011 1v1h1a2 2 0 012 2v6a2 2 0 01-2 2h-1v1a1 1 0 01-1 1H9a1 1 0 01-1-1v-1H7a1 1 0 01-1-1V5a1 1 0 011-1z',
   'photo': 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z',
+  'users': 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
   'chart-bar': 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
   'cog': 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z',
   'document-text': 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
@@ -59,9 +62,9 @@ const iconMap = {
 <template>
   <div class="min-h-screen bg-gray-50" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
     <!-- Sidebar -->
-    <div class="fixed inset-y-0 left-0 z-50 w-64 bg-gray-100 shadow-lg transition-transform duration-300 ease-in-out lg:translate-x-0" :class="open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+    <div class="fixed inset-y-0 left-0 z-50 w-64 bg-gray-100 shadow-lg transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col" :class="open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
       <!-- Logo Area -->
-      <div class="p-4 border-b border-gray-200">
+      <div class="p-4 border-b border-gray-200 flex-shrink-0">
         <Link :href="route('admin.dashboard')" class="flex items-center">
           <div class="flex items-center">
             <svg class="w-8 h-8 text-green-600 mr-3" fill="currentColor" viewBox="0 0 24 24">
@@ -76,7 +79,7 @@ const iconMap = {
       </div>
 
       <!-- Navigation -->
-      <nav class="p-3">
+      <nav class="p-3 overflow-y-auto flex-1">
         <template v-for="group in nav" :key="group.title">
           <div class="mb-4">
             <h6 class="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-gray-500">{{ group.title }}</h6>

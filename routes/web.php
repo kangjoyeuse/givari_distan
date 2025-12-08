@@ -11,6 +11,7 @@ use App\Http\Controllers\PublicSite\PostController;
 use App\Http\Controllers\PublicSite\EventController;
 use App\Http\Controllers\PublicSite\NewsController;
 use App\Http\Controllers\PublicSite\PublicEventController;
+use App\Http\Controllers\Public\ComplaintController;
 
 // Public routes (no auth required)
 Route::get('/', [HomeController::class, 'index'])->name('public.home');
@@ -24,6 +25,10 @@ Route::get('/berita/{slug}', [NewsController::class, 'show'])->name('public.news
 // Events routes
 Route::get('/kegiatan', [PublicEventController::class, 'index'])->name('public.events.index');
 Route::get('/kegiatan/{slug}', [PublicEventController::class, 'show'])->name('public.events.show');
+
+// Complaints routes
+Route::get('/pengaduan', [ComplaintController::class, 'create'])->name('public.complaints.create');
+Route::post('/pengaduan', [ComplaintController::class, 'store'])->name('public.complaints.store');
 
 // Redirect the generic dashboard to the Admin dashboard
 Route::get('/dashboard', function () {

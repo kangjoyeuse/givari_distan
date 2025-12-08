@@ -12,6 +12,7 @@
         <ul class="flex gap-1 text-sm font-medium">
           <li><Link :href="route('public.home')" :class="navClass('public.home')">Beranda</Link></li>
           <li><Link :href="route('public.programs')" :class="navClass('public.programs')">Program & Bantuan</Link></li>
+          <li><Link :href="route('public.complaints.create')" :class="navClass('public.complaints.create')">Pengaduan</Link></li>
           <li><Link :href="route('public.about')" :class="navClass('public.about')">Tentang Kami</Link></li>
         </ul>
       </nav>
