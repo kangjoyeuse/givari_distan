@@ -31,12 +31,13 @@ const nav = [
       { label: 'Pengaduan', route: 'admin.complaints.index', icon: 'megaphone' },
     ],
   },
-  {
-    title: 'Sistem',
-    items: [
-      { label: 'Pengaturan', route: 'admin.settings.index', icon: 'cog' },
-    ],
-  },
+  // Settings will be added in later session
+  // {
+  //   title: 'Sistem',
+  //   items: [
+  //     { label: 'Pengaturan', route: 'admin.settings.index', icon: 'cog' },
+  //   ],
+  // },
 ]
 
 // Heroicons mapping

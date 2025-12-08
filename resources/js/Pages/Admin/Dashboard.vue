@@ -1,69 +1,129 @@
 <script setup>
 import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { Head } from '@inertiajs/vue3'
+import { Head, Link, router } from '@inertiajs/vue3'
+import { ref, computed } from 'vue'
+import VueApexCharts from 'vue3-apexcharts'
 
 const props = defineProps({
-  stats: { 
-    type: Object, 
-    default: () => ({
-      posts: 48,
-      events: 24,
-      complaints: 8,
-      visitors: 12540
-    }) 
-  },
-  recentActivities: {
-    type: Array,
-    default: () => [
-      {
-        activity: 'Pengajuan bantuan pupuk',
-        user: 'Petani Sukatani',
-        time: '2 menit lalu',
-        status: 'pending',
-        badge: 'bg-yellow-500'
-      },
-      {
-        activity: 'Pendaftaran kelompok tani baru',
-        user: 'Kelompok Tani Maju',
-        time: '15 menit lalu',
-        status: 'approved',
-        badge: 'bg-green-500'
-      },
-      {
-        activity: 'Pengajuan izin pertanian',
-        user: 'Petani Widya',
-        time: '1 jam lalu',
-        status: 'processing',
-        badge: 'bg-blue-500'
-      },
-      {
-        activity: 'Posting berita baru',
-        user: 'Admin Kominfo',
-        time: '2 jam lalu',
-        status: 'published',
-        badge: 'bg-green-500'
-      },
-    ]
-  },
-  weeklyStats: {
-    type: Object,
-    default: () => ({
-      bantuan: { count: 42, percentage: 75 },
-      petani: { count: 18, percentage: 45 },
-      berita: { count: 5, percentage: 30 },
-      keluhan: { count: 8, percentage: 20 }
-    })
-  }
+  stats: Object,
+  recentActivities: Array,
+  weeklyStats: Object,
+  monthlyData: Array,
+  statusDistribution: Object,
 })
+
+// Chart Options - Monthly Trend
+const monthlyChartOptions = computed(() => ({
+  chart: {
+    type: 'line',
+    height: 350,
+    toolbar: { show: false },
+    zoom: { enabled: false }
+  },
+  colors: ['#10b981', '#3b82f6', '#f59e0b'],
+  dataLabels: { enabled: false },
+  stroke: {
+    curve: 'smooth',
+    width: 3
+  },
+  grid: {
+    borderColor: '#f1f5f9',
+    strokeDashArray: 4,
+  },
+  xaxis: {
+    categories: props.monthlyData?.map(d => d.month) || [],
+    labels: {
+      style: { colors: '#64748b', fontSize: '12px' }
+    }
+  },
+  yaxis: {
+    labels: {
+      style: { colors: '#64748b', fontSize: '12px' }
+    }
+  },
+  legend: {
+    position: 'top',
+    horizontalAlign: 'right',
+    labels: { colors: '#64748b' }
+  },
+  tooltip: {
+    theme: 'light',
+    y: {
+      formatter: (value) => `${value} items`
+    }
+  }
+}))
+
+const monthlySeries = computed(() => [
+  {
+    name: 'Berita & Artikel',
+    data: props.monthlyData?.map(d => d.posts) || []
+  },
+  {
+    name: 'Kegiatan',
+    data: props.monthlyData?.map(d => d.events) || []
+  },
+  {
+    name: 'Pengaduan',
+    data: props.monthlyData?.map(d => d.complaints) || []
+  }
+])
+
+// Chart Options - Status Distribution (Donut)
+const statusChartOptions = computed(() => ({
+  chart: {
+    type: 'donut',
+    height: 300
+  },
+  labels: ['Pending', 'Diproses', 'Selesai', 'Ditolak'],
+  colors: ['#fbbf24', '#3b82f6', '#10b981', '#ef4444'],
+  legend: {
+    position: 'bottom',
+    labels: { colors: '#64748b' }
+  },
+  plotOptions: {
+    pie: {
+      donut: {
+        size: '70%',
+        labels: {
+          show: true,
+          total: {
+            show: true,
+            label: 'Total Pengaduan',
+            fontSize: '14px',
+            color: '#64748b'
+          }
+        }
+      }
+    }
+  },
+  dataLabels: {
+    enabled: true,
+    formatter: (val) => `${Math.round(val)}%`
+  }
+}))
+
+const statusSeries = computed(() => [
+  props.statusDistribution?.complaints?.pending || 0,
+  props.statusDistribution?.complaints?.processed || 0,
+  props.statusDistribution?.complaints?.resolved || 0,
+  props.statusDistribution?.complaints?.rejected || 0,
+])
 
 const getStatusText = (status) => {
   const statusMap = {
     'pending': 'Pending',
-    'approved': 'Disetujui',
-    'processing': 'Diproses',
-    'published': 'Terbit'
+    'processed': 'Diproses',
+    'resolved': 'Selesai',
+    'rejected': 'Ditolak',
+    'published': 'Terbit',
+    'draft': 'Draft'
   }
   return statusMap[status] || status
+}
+
+const refreshData = () => {
+  router.reload({ only: ['stats', 'recentActivities', 'weeklyStats', 'monthlyData', 'statusDistribution'] })
 }
 </script>
 
@@ -71,80 +131,162 @@ const getStatusText = (status) => {
   <Head title="Dashboard Administrator" />
   
   <AdminLayout>
-    <!-- Dashboard Content -->
     <div class="space-y-6">
-      <h2 class="text-2xl font-bold text-gray-900 mb-6">Dashboard Administrator</h2>
-      
-      <!-- User Info Card -->
-      <div class="bg-gradient-to-r from-green-500 to-green-700 text-white p-6 rounded-xl shadow-lg">
-        <div class="flex items-center justify-between">
-          <div>
-            <h4 class="text-xl font-semibold mb-2">Selamat Datang, Administrator</h4>
-            <p class="text-green-100">Sistem Informasi Dinas Pertanian Kabupaten Garut</p>
-          </div>
-          <div class="text-right">
-            <button class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-colors duration-200 flex items-center">
-              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-              </svg>
-              Refresh Data
-            </button>
-          </div>
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+          <p class="text-gray-600 mt-1">Sistem Informasi Dinas Pertanian Kabupaten Garut</p>
         </div>
+        <button @click="refreshData" class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors duration-200">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Refresh Data
+        </button>
       </div>
       
       <!-- Stats Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <!-- Petani Terdaftar -->
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <div class="text-center">
-            <div class="flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mx-auto mb-4">
-              <svg class="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Berita & Artikel -->
+        <Link :href="route('admin.posts.index')" class="group">
+          <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1">
+            <div class="flex items-center justify-between text-white">
+              <div>
+                <p class="text-green-100 text-sm font-medium mb-1">Berita & Artikel</p>
+                <h3 class="text-3xl font-bold">{{ stats?.posts || 0 }}</h3>
+                <p class="text-green-100 text-xs mt-2">Total publikasi</p>
+              </div>
+              <div class="bg-white/20 p-3 rounded-lg">
+                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </Link>
+
+        <!-- Kegiatan -->
+        <Link :href="route('admin.events.index')" class="group">
+          <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1">
+            <div class="flex items-center justify-between text-white">
+              <div>
+                <p class="text-blue-100 text-sm font-medium mb-1">Kegiatan Dinas</p>
+                <h3 class="text-3xl font-bold">{{ stats?.events || 0 }}</h3>
+                <p class="text-blue-100 text-xs mt-2">Total kegiatan</p>
+              </div>
+              <div class="bg-white/20 p-3 rounded-lg">
+                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </Link>
+
+        <!-- Program & Bantuan -->
+        <Link :href="route('admin.programs.index')" class="group">
+          <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1">
+            <div class="flex items-center justify-between text-white">
+              <div>
+                <p class="text-purple-100 text-sm font-medium mb-1">Program & Bantuan</p>
+                <h3 class="text-3xl font-bold">{{ stats?.programs || 0 }}</h3>
+                <p class="text-purple-100 text-xs mt-2">Total program</p>
+              </div>
+              <div class="bg-white/20 p-3 rounded-lg">
+                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2a5 5 0 00-5 5c0 1.5.7 2.9 1.8 3.8L12 22l3.2-11.2c1.1-.9 1.8-2.3 1.8-3.8a5 5 0 00-5-5z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </Link>
+
+        <!-- Pengaduan -->
+        <Link :href="route('admin.complaints.index')" class="group">
+          <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1">
+            <div class="flex items-center justify-between text-white">
+              <div>
+                <p class="text-orange-100 text-sm font-medium mb-1">Pengaduan</p>
+                <h3 class="text-3xl font-bold">{{ stats?.complaints || 0 }}</h3>
+                <p class="text-orange-100 text-xs mt-2">
+                  <span class="font-semibold">{{ stats?.complaintsPending || 0 }}</span> pending
+                </p>
+              </div>
+              <div class="bg-white/20 p-3 rounded-lg">
+                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </Link>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <Link :href="route('admin.posts.create')" class="flex flex-col items-center p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors group">
+            <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
               </svg>
             </div>
-            <h3 class="text-2xl font-bold text-gray-900">{{ stats.visitors?.toLocaleString() || '12,540' }}</h3>
-            <p class="text-gray-600 text-sm">Petani Terdaftar</p>
-          </div>
+            <span class="text-sm font-medium text-gray-700">Buat Berita</span>
+          </Link>
+
+          <Link :href="route('admin.events.create')" class="flex flex-col items-center p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors group">
+            <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <span class="text-sm font-medium text-gray-700">Buat Kegiatan</span>
+          </Link>
+
+          <Link :href="route('admin.programs.create')" class="flex flex-col items-center p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors group">
+            <div class="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+              </svg>
+            </div>
+            <span class="text-sm font-medium text-gray-700">Buat Program</span>
+          </Link>
+
+          <Link :href="route('admin.pages.create')" class="flex flex-col items-center p-4 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors group">
+            <div class="w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+            <span class="text-sm font-medium text-gray-700">Buat Halaman</span>
+          </Link>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Monthly Trend Chart -->
+        <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Tren Bulanan (6 Bulan Terakhir)</h3>
+          <VueApexCharts 
+            type="line" 
+            height="350" 
+            :options="monthlyChartOptions" 
+            :series="monthlySeries"
+          />
         </div>
 
-        <!-- Komoditas -->
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <div class="text-center">
-            <div class="flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mx-auto mb-4">
-              <svg class="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2a5 5 0 00-5 5c0 1.5.7 2.9 1.8 3.8L12 22l3.2-11.2c1.1-.9 1.8-2.3 1.8-3.8a5 5 0 00-5-5z"/>
-              </svg>
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900">{{ stats.events || '24' }}</h3>
-            <p class="text-gray-600 text-sm">Komoditas</p>
-          </div>
-        </div>
-
-        <!-- Kelompok Tani -->
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <div class="text-center">
-            <div class="flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mx-auto mb-4">
-              <svg class="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-              </svg>
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900">156</h3>
-            <p class="text-gray-600 text-sm">Kelompok Tani</p>
-          </div>
-        </div>
-
-        <!-- Berita Terbit -->
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <div class="text-center">
-            <div class="flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mx-auto mb-4">
-              <svg class="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
-              </svg>
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900">{{ stats.posts || '48' }}</h3>
-            <p class="text-gray-600 text-sm">Berita Terbit</p>
-          </div>
+        <!-- Status Distribution -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Status Pengaduan</h3>
+          <VueApexCharts 
+            type="donut" 
+            height="300" 
+            :options="statusChartOptions" 
+            :series="statusSeries"
+          />
         </div>
       </div>
 
@@ -152,86 +294,107 @@ const getStatusText = (status) => {
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Recent Activities -->
         <div class="lg:col-span-2">
-          <div class="bg-white rounded-xl shadow-sm border border-gray-100">
-            <div class="p-6 border-b border-gray-100">
-              <h5 class="text-lg font-semibold text-gray-900">Aktivitas Terkini</h5>
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+            <div class="p-6 border-b border-gray-200">
+              <h3 class="text-lg font-semibold text-gray-900">Aktivitas Terkini</h3>
             </div>
             <div class="p-6">
-              <div class="overflow-x-auto">
-                <table class="w-full">
-                  <thead>
-                    <tr class="bg-green-600 text-white">
-                      <th class="px-4 py-3 text-left text-sm font-medium rounded-l-lg">Aktivitas</th>
-                      <th class="px-4 py-3 text-left text-sm font-medium">Pengguna</th>
-                      <th class="px-4 py-3 text-left text-sm font-medium">Waktu</th>
-                      <th class="px-4 py-3 text-left text-sm font-medium rounded-r-lg">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-gray-100">
-                    <tr v-for="activity in recentActivities" :key="activity.activity" class="hover:bg-gray-50">
-                      <td class="px-4 py-3 text-sm text-gray-900">{{ activity.activity }}</td>
-                      <td class="px-4 py-3 text-sm text-gray-600">{{ activity.user }}</td>
-                      <td class="px-4 py-3 text-sm text-gray-600">{{ activity.time }}</td>
-                      <td class="px-4 py-3">
-                        <span class="inline-flex px-2 py-1 text-xs font-medium text-white rounded-full" :class="activity.badge">
-                          {{ getStatusText(activity.status) }}
-                        </span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div v-if="recentActivities && recentActivities.length > 0" class="space-y-4">
+                <div v-for="(activity, index) in recentActivities" :key="index" class="flex items-start space-x-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                  <div class="flex-shrink-0">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center" :class="activity.badge">
+                      <svg v-if="activity.type === 'post'" class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                      </svg>
+                      <svg v-else class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-900">{{ activity.activity }}</p>
+                    <div class="flex items-center mt-1 space-x-2">
+                      <p class="text-xs text-gray-500">{{ activity.user }}</p>
+                      <span class="text-gray-300">•</span>
+                      <p class="text-xs text-gray-500">{{ activity.time }}</p>
+                    </div>
+                  </div>
+                  <div class="flex-shrink-0">
+                    <span class="inline-flex px-2.5 py-1 text-xs font-medium text-white rounded-full" :class="activity.badge">
+                      {{ getStatusText(activity.status) }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div v-else class="text-center py-8 text-gray-500">
+                <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <p class="text-sm">Belum ada aktivitas terkini</p>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Weekly Stats -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100">
-          <div class="p-6 border-b border-gray-100">
-            <h5 class="text-lg font-semibold text-gray-900">Statistik Minggu Ini</h5>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+          <div class="p-6 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Statistik Minggu Ini</h3>
           </div>
-          <div class="p-6 space-y-4">
-            <!-- Pengajuan Bantuan -->
+          <div class="p-6 space-y-5">
+            <!-- Berita & Artikel -->
             <div>
               <div class="flex justify-between items-center mb-2">
-                <span class="text-sm text-gray-600">Pengajuan Bantuan</span>
-                <span class="text-sm font-semibold text-gray-900">{{ weeklyStats.bantuan.count }}</span>
+                <div class="flex items-center">
+                  <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                  <span class="text-sm font-medium text-gray-700">Berita & Artikel</span>
+                </div>
+                <span class="text-sm font-bold text-gray-900">{{ weeklyStats?.posts?.count || 0 }}</span>
               </div>
-              <div class="w-full bg-gray-200 rounded-full h-2">
-                <div class="bg-green-500 h-2 rounded-full transition-all duration-300" :style="`width: ${weeklyStats.bantuan.percentage}%`"></div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div class="bg-green-500 h-2.5 rounded-full transition-all duration-500" :style="`width: ${weeklyStats?.posts?.percentage || 0}%`"></div>
               </div>
             </div>
 
-            <!-- Pendaftaran Petani -->
+            <!-- Kegiatan -->
             <div>
               <div class="flex justify-between items-center mb-2">
-                <span class="text-sm text-gray-600">Pendaftaran Petani</span>
-                <span class="text-sm font-semibold text-gray-900">{{ weeklyStats.petani.count }}</span>
+                <div class="flex items-center">
+                  <div class="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                  <span class="text-sm font-medium text-gray-700">Kegiatan</span>
+                </div>
+                <span class="text-sm font-bold text-gray-900">{{ weeklyStats?.events?.count || 0 }}</span>
               </div>
-              <div class="w-full bg-gray-200 rounded-full h-2">
-                <div class="bg-blue-500 h-2 rounded-full transition-all duration-300" :style="`width: ${weeklyStats.petani.percentage}%`"></div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div class="bg-blue-500 h-2.5 rounded-full transition-all duration-500" :style="`width: ${weeklyStats?.events?.percentage || 0}%`"></div>
               </div>
             </div>
 
-            <!-- Berita Terbit -->
+            <!-- Program & Bantuan -->
             <div>
               <div class="flex justify-between items-center mb-2">
-                <span class="text-sm text-gray-600">Berita Terbit</span>
-                <span class="text-sm font-semibold text-gray-900">{{ weeklyStats.berita.count }}</span>
+                <div class="flex items-center">
+                  <div class="w-3 h-3 bg-purple-500 rounded-full mr-2"></div>
+                  <span class="text-sm font-medium text-gray-700">Program & Bantuan</span>
+                </div>
+                <span class="text-sm font-bold text-gray-900">{{ weeklyStats?.programs?.count || 0 }}</span>
               </div>
-              <div class="w-full bg-gray-200 rounded-full h-2">
-                <div class="bg-yellow-500 h-2 rounded-full transition-all duration-300" :style="`width: ${weeklyStats.berita.percentage}%`"></div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div class="bg-purple-500 h-2.5 rounded-full transition-all duration-500" :style="`width: ${weeklyStats?.programs?.percentage || 0}%`"></div>
               </div>
             </div>
 
-            <!-- Keluhan Masuk -->
+            <!-- Pengaduan -->
             <div>
               <div class="flex justify-between items-center mb-2">
-                <span class="text-sm text-gray-600">Keluhan Masuk</span>
-                <span class="text-sm font-semibold text-gray-900">{{ weeklyStats.keluhan.count }}</span>
+                <div class="flex items-center">
+                  <div class="w-3 h-3 bg-orange-500 rounded-full mr-2"></div>
+                  <span class="text-sm font-medium text-gray-700">Pengaduan</span>
+                </div>
+                <span class="text-sm font-bold text-gray-900">{{ weeklyStats?.complaints?.count || 0 }}</span>
               </div>
-              <div class="w-full bg-gray-200 rounded-full h-2">
-                <div class="bg-red-500 h-2 rounded-full transition-all duration-300" :style="`width: ${weeklyStats.keluhan.percentage}%`"></div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div class="bg-orange-500 h-2.5 rounded-full transition-all duration-500" :style="`width: ${weeklyStats?.complaints?.percentage || 0}%`"></div>
               </div>
             </div>
           </div>
@@ -240,6 +403,3 @@ const getStatusText = (status) => {
     </div>
   </AdminLayout>
 </template>
-
-<style scoped>
-</style>
