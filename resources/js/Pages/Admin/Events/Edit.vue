@@ -27,6 +27,7 @@ const form = useForm({
   seo_title: props.event.seo_title || '',
   seo_description: props.event.seo_description || '',
   seo_keywords: props.event.seo_keywords || '',
+  _method: 'PUT',
 })
 
 const previewImage = ref(null)
@@ -55,8 +56,9 @@ const deleteEvent = () => {
 }
 
 const submit = () => {
-  form.put(route('admin.events.update', props.event.id), {
+  form.post(route('admin.events.update', props.event.id), {
     preserveScroll: true,
+    forceFormData: true,
   })
 }
 </script>

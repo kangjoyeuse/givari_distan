@@ -35,6 +35,7 @@ const form = useForm({
   seo_title: props.program.seo_title || '',
   seo_description: props.program.seo_description || '',
   seo_keywords: props.program.seo_keywords || '',
+  _method: 'PUT',
 })
 
 const previewImage = ref(null)
@@ -63,8 +64,9 @@ const deleteProgram = () => {
 }
 
 const submit = () => {
-  form.put(route('admin.programs.update', props.program.id), {
+  form.post(route('admin.programs.update', props.program.id), {
     preserveScroll: true,
+    forceFormData: true,
   })
 }
 </script>

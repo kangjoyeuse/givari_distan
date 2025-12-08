@@ -22,6 +22,12 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::resource('pages', PageController::class);
     Route::resource('events', EventController::class);
     Route::resource('programs', ProgramController::class);
+    
+    // Media Management
+    Route::resource('media', MediaController::class)->except(['create', 'show', 'edit']);
+    Route::get('media/{media}/download', [MediaController::class, 'download'])->name('media.download');
+    Route::post('media/bulk-delete', [MediaController::class, 'bulkDelete'])->name('media.bulk-delete');
+    
     Route::resource('complaints', ComplaintController::class)->only(['index','update']);
     // Other routes will be enabled later as features are implemented
 });

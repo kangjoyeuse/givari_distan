@@ -21,6 +21,7 @@ const form = useForm({
   seo_title: props.page.seo_title || '',
   seo_description: props.page.seo_description || '',
   seo_keywords: props.page.seo_keywords || '',
+  _method: 'PUT',
 })
 
 const previewImage = ref(null)
@@ -49,8 +50,9 @@ const deletePage = () => {
 }
 
 const submit = () => {
-  form.put(route('admin.pages.update', props.page.id), {
+  form.post(route('admin.pages.update', props.page.id), {
     preserveScroll: true,
+    forceFormData: true,
   })
 }
 </script>
