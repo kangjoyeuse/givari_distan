@@ -1,8 +1,13 @@
 <script setup>
-import { Link } from '@inertiajs/vue3'
+import { Link, router } from '@inertiajs/vue3'
 import { ref } from 'vue'
 
 const open = ref(false)
+const userMenuOpen = ref(false)
+
+const logout = () => {
+  router.post(route('logout'))
+}
 
 const nav = [
   {
@@ -24,6 +29,12 @@ const nav = [
     title: 'Layanan Publik',
     items: [
       { label: 'Pengaduan', route: 'admin.complaints.index', icon: 'megaphone' },
+    ],
+  },
+  {
+    title: 'Sistem',
+    items: [
+      { label: 'Pengaturan', route: 'admin.settings.index', icon: 'cog' },
     ],
   },
 ]
@@ -120,8 +131,10 @@ const iconMap = {
               </div>
               
               <!-- User Menu -->
-              <div class="relative group">
-                <button class="flex items-center text-white hover:bg-white/10 rounded-lg px-3 py-2 transition-colors">
+              <div class="relative">
+                <button 
+                  @click="userMenuOpen = !userMenuOpen"
+                  class="flex items-center text-white hover:bg-white/10 rounded-lg px-3 py-2 transition-colors">
                   <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                   </svg>
@@ -130,6 +143,31 @@ const iconMap = {
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                   </svg>
                 </button>
+                
+                <!-- Dropdown Menu -->
+                <div 
+                  v-show="userMenuOpen"
+                  @click.away="userMenuOpen = false"
+                  class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-50">
+                  <div class="px-4 py-2 border-b">
+                    <p class="text-sm font-medium text-gray-900">{{ $page.props.auth?.user?.name || 'Admin' }}</p>
+                    <p class="text-xs text-gray-500">{{ $page.props.auth?.user?.email || '' }}</p>
+                  </div>
+                  <Link :href="route('profile.edit')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    Profile
+                  </Link>
+                  <button 
+                    @click="logout"
+                    class="w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-red-50">
+                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                    Logout
+                  </button>
+                </div>
               </div>
             </div>
           </div>
