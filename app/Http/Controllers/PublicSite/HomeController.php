@@ -11,15 +11,17 @@ class HomeController extends Controller
 {
     public function index()
     {
-        // Get published posts (including both published and draft for now)
-        $posts = Post::whereIn('status', ['published', 'draft'])
-            ->orderBy('created_at', 'desc')
+        // Get published posts only with cover image
+        $posts = Post::with(['cover', 'category'])
+            ->where('status', 'published')
+            ->whereNotNull('published_at')
+            ->orderBy('published_at', 'desc')
             ->limit(5)
-            ->get(['id', 'title', 'slug', 'excerpt', 'type', 'status', 'published_at', 'created_at']);
+            ->get(['id', 'title', 'slug', 'excerpt', 'type', 'status', 'published_at', 'created_at', 'cover_id', 'category_id', 'featured_image']);
 
         // Get upcoming and recent events
-        $events = Event::whereIn('status', ['published', 'draft'])
-            ->where('start_date', '>=', now()->subDays(30)) // Show events from last 30 days
+        $events = Event::where('status', 'published')
+            ->where('start_date', '>=', now()->subDays(30))
             ->orderBy('start_date', 'asc')
             ->limit(5)
             ->get(['id', 'title', 'slug', 'description', 'start_date', 'end_date', 'location', 'status']);

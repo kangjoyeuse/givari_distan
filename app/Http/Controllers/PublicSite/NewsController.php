@@ -11,7 +11,9 @@ class NewsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Post::where('status', 'published')
+        $query = Post::with(['cover', 'category', 'author'])
+            ->where('status', 'published')
+            ->whereNotNull('published_at')
             ->orderBy('published_at', 'desc');
 
         // Filter by type if specified
@@ -19,12 +21,18 @@ class NewsController extends Controller
             $query->where('type', $request->type);
         }
 
+        // Filter by category if specified
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->category);
+        }
+
         // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('excerpt', 'like', "%{$search}%");
+                  ->orWhere('excerpt', 'like', "%{$search}%")
+                  ->orWhere('content', 'like', "%{$search}%");
             });
         }
 
@@ -35,11 +43,12 @@ class NewsController extends Controller
             'filters' => [
                 'search' => $request->search,
                 'type' => $request->type,
+                'category' => $request->category,
             ],
             'types' => [
-                'news' => 'Berita',
-                'article' => 'Artikel', 
-                'announcement' => 'Pengumuman'
+                'berita' => 'Berita',
+                'artikel' => 'Artikel', 
+                'pengumuman' => 'Pengumuman'
             ]
         ]);
     }

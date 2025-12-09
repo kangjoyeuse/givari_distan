@@ -12,6 +12,20 @@ const props = defineProps({
 const featured = computed(() => props.posts?.[0] || null)
 const restPosts = computed(() => (props.posts || []).slice(1, 4))
 const recentEvents = computed(() => (props.events || []).slice(0, 3))
+
+// Maps configuration
+const dinasLocation = {
+  name: 'Dinas Pertanian Kabupaten Garut',
+  lat: -7.2035522,
+  lng: 107.8867642,
+  address: 'Jl. Pembangunan Tarogong No.183, Sukajaya, Kec. Tarogong Kidul, Kabupaten Garut, Jawa Barat 44154',
+  phone: '+62 262 123456',
+  email: 'info@distan.garut.go.id',
+}
+
+const googleMapsUrl = `https://www.google.com/maps/?q=${dinasLocation.lat},${dinasLocation.lng}`
+const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${dinasLocation.lat},${dinasLocation.lng}`
+const googleMapsEmbedUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3958.8273!2d${dinasLocation.lng}!3d${dinasLocation.lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1sDinas%20Pertanian%20Kabupaten%20Garut!2s${dinasLocation.address.replace(/,/g, '%2C').replace(/ /g, '%20')}!5e0!3m2!1sid!2sid!4v$(Date.now())`
 </script>
 
 
@@ -90,17 +104,26 @@ const recentEvents = computed(() => (props.events || []).slice(0, 3))
             </div>
             
             <div class="relative overflow-hidden rounded-2xl bg-white border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 group-hover:scale-[1.02]">
-              <div class="aspect-video bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center">
+              <!-- Featured Image or Placeholder -->
+              <div v-if="featured.cover?.url || featured.featured_image" class="aspect-video bg-gray-100 overflow-hidden">
+                <img :src="featured.cover?.url || featured.featured_image" 
+                     :alt="featured.title" 
+                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              </div>
+              <div v-else class="aspect-video bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center">
                 <span class="text-6xl opacity-50">📰</span>
               </div>
+              
               <div class="p-8">
-                <div class="flex items-center gap-2 text-sm text-green-600 mb-3">
-                  <span class="bg-green-100 px-3 py-1 rounded-full font-semibold">TERBARU</span>
-                  <span>{{ new Date(featured.published_at).toLocaleDateString('id-ID', { 
-                    weekday: 'long', 
-                    year: 'numeric', 
+                <div class="flex items-center gap-2 text-sm mb-3">
+                  <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full font-semibold uppercase text-xs">
+                    {{ featured.type === 'berita' ? 'Berita' : featured.type === 'artikel' ? 'Artikel' : 'Pengumuman' }}
+                  </span>
+                  <span v-if="featured.category" class="text-gray-500">• {{ featured.category.name }}</span>
+                  <span class="text-gray-500">• {{ new Date(featured.published_at).toLocaleDateString('id-ID', { 
+                    day: 'numeric',
                     month: 'long', 
-                    day: 'numeric' 
+                    year: 'numeric' 
                   }) }}</span>
                 </div>
                 <h3 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-green-700 transition-colors">
@@ -128,12 +151,25 @@ const recentEvents = computed(() => (props.events || []).slice(0, 3))
             <div v-if="restPosts.length > 0" class="grid md:grid-cols-2 gap-6">
               <article v-for="post in restPosts" :key="post.id" 
                        class="group bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg hover:border-green-200 transition-all duration-200">
-                <div class="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                <!-- Post Image -->
+                <div v-if="post.cover?.url || post.featured_image" class="aspect-video bg-gray-100 overflow-hidden">
+                  <img :src="post.cover?.url || post.featured_image" 
+                       :alt="post.title" 
+                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                </div>
+                <div v-else class="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
                   <span class="text-4xl opacity-40">📄</span>
                 </div>
+                
                 <div class="p-6">
-                  <div class="text-xs text-gray-500 mb-2">
-                    {{ new Date(post.published_at).toLocaleDateString('id-ID', { dateStyle: 'medium' }) }}
+                  <div class="flex items-center gap-2 text-xs mb-2">
+                    <span :class="post.type === 'berita' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'" 
+                          class="px-2 py-1 rounded font-semibold uppercase">
+                      {{ post.type === 'berita' ? 'Berita' : post.type === 'artikel' ? 'Artikel' : 'Pengumuman' }}
+                    </span>
+                    <span class="text-gray-500">
+                      {{ new Date(post.published_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) }}
+                    </span>
                   </div>
                   <h3 class="font-bold text-gray-900 mb-3 group-hover:text-green-700 transition-colors line-clamp-2">
                     {{ post.title }}
@@ -217,7 +253,7 @@ const recentEvents = computed(() => (props.events || []).slice(0, 3))
                 </svg>
               </Link>
               
-              <a href="#" 
+              <Link :href="route('public.complaints.create')" 
                  class="flex items-center p-4 bg-white/15 hover:bg-white/25 rounded-xl transition-all duration-200 group">
                 <span class="text-2xl mr-3">📝</span>
                 <div>
@@ -227,14 +263,14 @@ const recentEvents = computed(() => (props.events || []).slice(0, 3))
                 <svg class="w-5 h-5 ml-auto opacity-70 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
-              </a>
+              </Link>
               
-              <a href="#" 
+              <a :href="googleMapsUrl" target="_blank" rel="noopener noreferrer"
                  class="flex items-center p-4 bg-white/15 hover:bg-white/25 rounded-xl transition-all duration-200 group">
-                <span class="text-2xl mr-3">📞</span>
+                <span class="text-2xl mr-3">📍</span>
                 <div>
-                  <div class="font-semibold">Kontak Kami</div>
-                  <div class="text-green-100 text-xs">Hubungi langsung</div>
+                  <div class="font-semibold">Lokasi Kami</div>
+                  <div class="text-green-100 text-xs">Lihat lokasi kantor</div>
                 </div>
                 <svg class="w-5 h-5 ml-auto opacity-70 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
@@ -243,19 +279,33 @@ const recentEvents = computed(() => (props.events || []).slice(0, 3))
             </div>
           </div>
 
-          <!-- Quick Search -->
-          <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
-            <h3 class="text-lg font-bold text-gray-900 mb-4">🔍 Pencarian Cepat</h3>
-            <form action="/berita-artikel" method="GET" class="space-y-3">
-              <input type="text" 
-                     name="search" 
-                     placeholder="Cari berita, kegiatan, program..." 
-                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
-              <button type="submit" 
-                      class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors font-medium">
-                Cari
-              </button>
-            </form>
+          <!-- Maps Widget -->
+          <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-lg">
+            <div class="h-64 rounded-t-2xl overflow-hidden">
+              <iframe
+                :src="googleMapsEmbedUrl"
+                width="100%"
+                height="100%"
+                style="border: 0"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <div class="p-4">
+              <h3 class="font-bold text-gray-900 mb-2">📍 Lokasi Kantor</h3>
+              <p class="text-sm text-gray-600 mb-3">{{ dinasLocation.address }}</p>
+              <div class="flex gap-2">
+                <a :href="googleMapsUrl" target="_blank" rel="noopener noreferrer"
+                   class="flex-1 text-center text-sm bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition font-medium">
+                  Buka Peta
+                </a>
+                <a :href="directionsUrl" target="_blank" rel="noopener noreferrer"
+                   class="flex-1 text-center text-sm border border-green-600 text-green-600 py-2 rounded-lg hover:bg-green-50 transition font-medium">
+                  Rute
+                </a>
+              </div>
+            </div>
           </div>
         </aside>
       </div>

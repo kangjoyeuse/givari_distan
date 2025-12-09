@@ -9,7 +9,9 @@ class RoleSeeder extends Seeder
 {
     public function run(): void
     {
-        Role::findOrCreate('admin');
-        Role::findOrCreate('editor');
+        Role::findOrCreate('Super Admin');
+        Role::findOrCreate('Admin');
+        Role::findOrCreate('Editor');
+        Role::findOrCreate('Viewer');
     }
 }

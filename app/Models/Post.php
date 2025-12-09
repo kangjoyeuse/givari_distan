@@ -47,6 +47,14 @@ class Post extends Model
     }
 
     /**
+     * Get the cover image
+     */
+    public function cover(): BelongsTo
+    {
+        return $this->belongsTo(MediaItem::class, 'cover_id');
+    }
+
+    /**
      * Get the tags for the post
      */
     public function tags(): BelongsToMany

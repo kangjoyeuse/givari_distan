@@ -16,7 +16,7 @@ class PostSeeder extends Seeder
         $posts = [
             [
                 'title' => 'Sosialisasi Program Bantuan Pupuk Bersubsidi untuk Petani Garut',
-                'type' => 'news',
+                'type' => 'berita',
                 'excerpt' => 'Dinas Pertanian Kabupaten Garut mengadakan sosialisasi program bantuan pupuk bersubsidi untuk mendukung produktivitas petani lokal.',
                 'content' => '<p>Dinas Pertanian Kabupaten Garut mengadakan program sosialisasi bantuan pupuk bersubsidi yang bertujuan untuk meningkatkan produktivitas petani di wilayah Garut. Program ini merupakan bagian dari komitmen pemerintah daerah dalam mendukung sektor pertanian.</p>
 
@@ -36,7 +36,7 @@ class PostSeeder extends Seeder
             ],
             [
                 'title' => 'Panen Raya Padi di Kecamatan Tarogong Kidul Capai Target',
-                'type' => 'news',
+                'type' => 'berita',
                 'excerpt' => 'Panen raya padi di Kecamatan Tarogong Kidul berhasil mencapai target produksi dengan kualitas gabah yang sangat baik.',
                 'content' => '<p>Kecamatan Tarogong Kidul kembali mencatatkan prestasi gemilang dalam sektor pertanian dengan berhasilnya panen raya padi yang mencapai target produksi. Panen yang berlangsung selama dua minggu ini menghasilkan gabah dengan kualitas premium.</p>
 
@@ -57,7 +57,7 @@ class PostSeeder extends Seeder
             ],
             [
                 'title' => 'Workshop Teknologi Pertanian Modern untuk Generasi Muda',
-                'type' => 'news',
+                'type' => 'berita',
                 'excerpt' => 'Dinas Pertanian menggelar workshop teknologi pertanian modern untuk menarik minat generasi muda dalam bidang pertanian.',
                 'content' => '<p>Dalam upaya menarik minat generasi muda terhadap sektor pertanian, Dinas Pertanian Kabupaten Garut menggelar workshop teknologi pertanian modern. Acara ini dihadiri oleh 150 peserta dari kalangan siswa SMA, mahasiswa, dan pemuda desa.</p>
 
@@ -80,7 +80,7 @@ class PostSeeder extends Seeder
             ],
             [
                 'title' => 'Program Sertifikasi Lahan Pertanian Dipercepat',
-                'type' => 'news',
+                'type' => 'berita',
                 'excerpt' => 'Dinas Pertanian mempercepat program sertifikasi lahan pertanian untuk memberikan kepastian hukum kepada petani.',
                 'content' => '<p>Dinas Pertanian Kabupaten Garut mempercepat program sertifikasi lahan pertanian dalam rangka memberikan kepastian hukum kepada para petani. Program ini merupakan kerjasama dengan Badan Pertanahan Nasional (BPN) Kabupaten Garut.</p>
 
@@ -103,7 +103,7 @@ class PostSeeder extends Seeder
             ],
             [
                 'title' => 'Inovasi Pupuk Organik dari Limbah Ternak Sapi',
-                'type' => 'article',
+                'type' => 'artikel',
                 'excerpt' => 'Kelompok tani di Desa Sukamulya berhasil mengembangkan inovasi pupuk organik berkualitas tinggi dari limbah ternak sapi.',
                 'content' => '<p>Kelompok Tani "Maju Bersama" di Desa Sukamulya, Kecamatan Garut Kota, berhasil mengembangkan inovasi pupuk organik berkualitas tinggi dari limbah ternak sapi. Inovasi ini tidak hanya mengurangi limbah, tetapi juga menciptakan nilai ekonomi tambahan bagi peternak.</p>
 
@@ -126,7 +126,7 @@ class PostSeeder extends Seeder
             ],
             [
                 'title' => 'Strategi Menghadapi Musim Kemarau 2025',
-                'type' => 'article',
+                'type' => 'artikel',
                 'excerpt' => 'Dinas Pertanian menyusun strategi komprehensif untuk menghadapi tantangan musim kemarau yang diprediksi akan berlangsung lebih panjang.',
                 'content' => '<p>Menghadapi prediksi musim kemarau yang akan berlangsung lebih panjang pada tahun 2025, Dinas Pertanian Kabupaten Garut telah menyusun strategi komprehensif untuk meminimalkan dampak terhadap sektor pertanian.</p>
 

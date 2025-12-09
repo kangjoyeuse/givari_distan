@@ -4,10 +4,11 @@
     
     <div>
       <!-- Header Section -->
-      <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-16">
+      <div class="bg-gradient-to-r from-green-600 to-emerald-700 text-white py-16">
         <div class="text-center">
-          <h1 class="text-4xl font-bold mb-4">Berita & Artikel</h1>
-          <p class="text-xl text-blue-100">Informasi terkini dan artikel seputar kegiatan dinas</p>
+          <div class="text-5xl mb-4">📚</div>
+          <h1 class="text-4xl font-bold mb-4">Berita & Artikel Terbaru</h1>
+          <p class="text-xl text-green-100">Informasi terkini dan artikel seputar kegiatan pertanian</p>
         </div>
       </div>
 
@@ -22,7 +23,7 @@
                 @input="search"
                 type="text"
                 placeholder="Cari berita atau artikel..."
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
               />
             </div>
             
@@ -31,7 +32,7 @@
               <select
                 v-model="selectedType"
                 @change="filterByType"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
               >
                 <option value="">Semua Jenis</option>
                 <option v-for="(label, value) in types" :key="value" :value="value">
@@ -65,16 +66,31 @@
           <article
             v-for="post in posts.data"
             :key="post.id"
-            class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition duration-300"
+            class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 group"
           >
+            <!-- Featured Image -->
+            <div v-if="post.cover?.url || post.featured_image" class="aspect-video overflow-hidden bg-gray-100">
+              <img 
+                :src="post.cover?.url || post.featured_image" 
+                :alt="post.title"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+            </div>
+            <div v-else class="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+              <span class="text-5xl opacity-30">📰</span>
+            </div>
+
             <div class="p-6">
-              <!-- Type Badge -->
-              <div class="flex items-center mb-3">
+              <!-- Type Badge & Category -->
+              <div class="flex items-center gap-2 mb-3 flex-wrap">
                 <span
                   :class="getTypeBadgeClass(post.type)"
-                  class="px-3 py-1 rounded-full text-xs font-medium"
+                  class="px-3 py-1 rounded-full text-xs font-semibold uppercase"
                 >
                   {{ types[post.type] || 'Berita' }}
+                </span>
+                <span v-if="post.category" class="text-xs text-gray-500">
+                  • {{ post.category.name }}
                 </span>
               </div>
 
@@ -82,27 +98,33 @@
               <h3 class="text-xl font-semibold text-gray-900 mb-3 line-clamp-2">
                 <Link
                   :href="route('public.news.show', post.slug)"
-                  class="hover:text-blue-600 transition duration-150"
+                  class="hover:text-green-600 transition duration-150"
                 >
                   {{ post.title }}
                 </Link>
               </h3>
 
               <!-- Excerpt -->
-              <p class="text-gray-600 mb-4 line-clamp-3">
+              <p class="text-gray-600 mb-4 line-clamp-3 text-sm">
                 {{ post.excerpt || 'Tidak ada ringkasan tersedia.' }}
               </p>
 
               <!-- Meta Info -->
-              <div class="flex items-center justify-between text-sm text-gray-500">
-                <time :datetime="post.published_at">
+              <div class="flex items-center justify-between text-sm text-gray-500 pt-4 border-t border-gray-100">
+                <time :datetime="post.published_at" class="flex items-center gap-1">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
                   {{ formatDate(post.published_at) }}
                 </time>
                 <Link
                   :href="route('public.news.show', post.slug)"
-                  class="text-blue-600 hover:text-blue-700 font-medium"
+                  class="text-green-600 hover:text-green-700 font-medium flex items-center gap-1"
                 >
-                  Baca Selengkapnya →
+                  Baca 
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
                 </Link>
               </div>
             </div>
@@ -120,7 +142,7 @@
           <button
             v-if="hasActiveFilters"
             @click="clearFilters"
-            class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-150"
+            class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-150"
           >
             Reset Filter
           </button>
@@ -201,11 +223,11 @@ const clearFilters = () => {
 
 const getTypeBadgeClass = (type) => {
   const classes = {
-    news: 'bg-blue-100 text-blue-800',
-    article: 'bg-green-100 text-green-800',
-    announcement: 'bg-yellow-100 text-yellow-800',
+    berita: 'bg-blue-100 text-blue-800',
+    artikel: 'bg-purple-100 text-purple-800',
+    pengumuman: 'bg-yellow-100 text-yellow-800',
   }
-  return classes[type] || classes.news
+  return classes[type] || classes.berita
 }
 
 const formatDate = (dateString) => {

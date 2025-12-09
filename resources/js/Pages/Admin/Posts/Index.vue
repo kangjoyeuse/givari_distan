@@ -13,6 +13,8 @@ const search = ref(props.filters.search || '')
 const category = ref(props.filters.category || '')
 const status = ref(props.filters.status || '')
 const type = ref(props.filters.type || '')
+const showPreview = ref(false)
+const previewPost = ref(null)
 
 // Debounced search
 let searchTimeout = null
@@ -42,6 +44,16 @@ const destroyRow = (id) => {
   if (confirm('Apakah Anda yakin ingin menghapus post ini?')) {
     router.delete(route('admin.posts.destroy', id))
   }
+}
+
+const openPreview = (post) => {
+  previewPost.value = post
+  showPreview.value = true
+}
+
+const closePreview = () => {
+  showPreview.value = false
+  previewPost.value = null
 }
 
 const getStatusBadge = (status) => {
@@ -221,6 +233,16 @@ const getTypeBadge = (type) => {
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <div class="flex items-center justify-end space-x-2">
+                    <button 
+                      @click="openPreview(post)"
+                      class="text-purple-600 hover:text-purple-900 p-2 hover:bg-purple-50 rounded transition-colors"
+                      title="Preview"
+                    >
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                      </svg>
+                    </button>
                     <Link 
                       :href="route('admin.posts.edit', post.id)" 
                       class="text-blue-600 hover:text-blue-900 p-2 hover:bg-blue-50 rounded transition-colors"
@@ -331,6 +353,92 @@ const getTypeBadge = (type) => {
                   </Link>
                 </nav>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview Modal -->
+      <div v-if="showPreview" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-96 overflow-y-auto">
+          <!-- Modal Header -->
+          <div class="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+            <h2 class="text-xl font-bold text-gray-900">Preview Artikel</h2>
+            <button 
+              @click="closePreview"
+              class="text-gray-500 hover:text-gray-700 transition-colors"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Modal Content -->
+          <div v-if="previewPost" class="p-6 space-y-6">
+            <!-- Title -->
+            <div>
+              <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ previewPost.title }}</h1>
+              <div class="flex items-center gap-4 text-sm text-gray-600">
+                <span>{{ new Date(previewPost.published_at || previewPost.created_at).toLocaleDateString('id-ID', { 
+                  weekday: 'long', 
+                  year: 'numeric', 
+                  month: 'long', 
+                  day: 'numeric' 
+                }) }}</span>
+                <span v-if="previewPost.category" class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-medium">
+                  {{ previewPost.category.name }}
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-medium" :class="getStatusBadge(previewPost.status).class + ' text-white'">
+                  {{ getStatusBadge(previewPost.status).text }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Featured Image -->
+            <div v-if="previewPost.featured_image" class="rounded-lg overflow-hidden">
+              <img 
+                :src="`/storage/${previewPost.featured_image}`" 
+                :alt="previewPost.title"
+                class="w-full h-80 object-cover"
+              />
+            </div>
+
+            <!-- Excerpt -->
+            <div v-if="previewPost.excerpt" class="border-l-4 border-green-500 pl-4">
+              <p class="text-lg text-gray-700 italic">{{ previewPost.excerpt }}</p>
+            </div>
+
+            <!-- Content -->
+            <div v-if="previewPost.content" class="prose prose-sm max-w-none">
+              <div v-html="previewPost.content" class="text-gray-700 leading-relaxed"></div>
+            </div>
+
+            <!-- Tags -->
+            <div v-if="previewPost.tags && previewPost.tags.length > 0" class="flex flex-wrap gap-2">
+              <span 
+                v-for="tag in previewPost.tags" 
+                :key="tag.id"
+                class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800"
+              >
+                #{{ tag.name }}
+              </span>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-3 pt-4 border-t border-gray-200">
+              <Link 
+                :href="route('admin.posts.edit', previewPost.id)"
+                class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-center font-medium"
+              >
+                Edit Artikel
+              </Link>
+              <button 
+                @click="closePreview"
+                class="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+              >
+                Tutup
+              </button>
             </div>
           </div>
         </div>
